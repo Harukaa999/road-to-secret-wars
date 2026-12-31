@@ -121,11 +121,28 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,7vw,60px);lin
 .chat form{display:flex;gap:8px;padding:10px 14px 12px;border-top:1px solid var(--edge)}
 .chat form input{flex:1;min-width:0;font:500 16px var(--body);padding:9px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--fg)}
 .wrap{padding-bottom:96px}
+.entry{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:flex;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.entrybox{margin:auto;width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+.entry h2{font-family:var(--display);font-size:32px;line-height:1.1;margin:0 0 6px}
+.pick{text-align:left;padding:18px;border-radius:14px;border:2px solid var(--edge);background:var(--panel);color:var(--fg);font:500 14px/1.45 var(--body);cursor:pointer}
+.pick b{display:block;font-family:var(--display);font-size:20px;margin-bottom:4px}
+.pick span{color:var(--muted)}
+.pick:hover,.pick:focus-visible{border-color:var(--gold);outline:0}
+#change{margin-bottom:16px}
+#other{margin-top:56px}
 </style>
 
+<div class="entry" id="entry" role="dialog" aria-modal="true" aria-labelledby="et">
+  <div class="entrybox">
+    <h2 id="et">What do you want to watch?</h2>
+    <button type="button" class="pick" data-mode="mcu"><b>MCU and connected</b><span>The Marvel Cinematic Universe, plus outside films and shows that cross into it.</span></button>
+    <button type="button" class="pick" data-mode="all"><b>Entire watch list</b><span>Everything above, plus a second tree of separate versions.</span></button>
+  </div>
+</div>
 <div class="wrap">
+<button type="button" class="chip" id="change">Change view</button>
 <h1>Road to Secret Wars</h1>
-<p class="lede">Every MCU title as a skill tree. Start at the top, follow the trunk in release order, then pick any of the four branches. They meet at Avengers: Doomsday, which leads on to Secret Wars.</p>
+<p class="lede">Your Marvel watch list as a skill tree. Start at the top, follow the trunk in release order, then pick any of the four branches. They meet at Avengers: Doomsday, which leads on to Secret Wars.</p>
 
 <div class="bar">
   <div class="prog"><span id="count">0 of 0 watched</span><div class="track"><div class="fill" id="fill"></div></div></div>
@@ -241,6 +258,10 @@ var FINAL={id:"final",c:"var(--bark)",kick:"Final stretch",title:"After the bran
  [60,"Your Friendly Neighborhood Spider-Man, Season 2",2027,"Series",0,"Due January 13, 2027 on Disney+. Optional."],
  [61,"Daredevil: Born Again, Season 3",2027,"Series",0,"Expected March 2027. The final season."],
  [0,"Marvel Zombies: The Winter Soldier",2027,"Series",0,"Animated special, reported for fall 2027. Optional."]]}]};
+var CROSS={"id": "cross", "c": "var(--bark)", "kick": "Connected films", "title": "Crossovers", "desc": "Made outside Marvel Studios, but their characters or worlds later cross into the MCU.", "groups": [{"name": "Raimi Spider-Man", "items": [[0, "Spider-Man (2002)", 2002, "Film", 0, "Tobey Maguire's Peter returns in No Way Home."], [0, "Spider-Man 2", 2004, "Film", 0, "Doc Ock returns in No Way Home."], [0, "Spider-Man 3", 2007, "Film", 0, "Sandman returns in No Way Home."]]}, {"name": "The Amazing Spider-Man", "items": [[0, "The Amazing Spider-Man", 2012, "Film", 0, "Andrew Garfield's Peter returns in No Way Home."], [0, "The Amazing Spider-Man 2", 2014, "Film", 0, "Electro returns in No Way Home."]]}, {"name": "Venom and Morbius", "items": [[0, "Venom", 2018, "Film", 0, "Eddie Brock later visits the MCU."], [0, "Venom: Let There Be Carnage", 2021, "Film", 0, "Its post-credits scene jumps into the MCU."], [0, "Morbius", 2022, "Film", 0, "Michael Keaton's Vulture turns up. Optional."], [0, "Venom: The Last Dance", 2024, "Film", 0, "Ends the Venom trilogy."]]}, {"name": "Fox heroes seen again", "items": [[0, "Fantastic Four (2005)", 2005, "Film", 0, "Chris Evans' Human Torch returns in Deadpool & Wolverine."], [0, "Fantastic Four: Rise of the Silver Surfer", 2007, "Film", 0, "Sequel with the same Human Torch."], [0, "Blade", 1998, "Film", 0, "Wesley Snipes returns in Deadpool & Wolverine."], [0, "Blade II", 2002, "Film", 0, "Second Snipes film."], [0, "Blade: Trinity", 2004, "Film", 0, "Third film, with Ryan Reynolds in another role."], [0, "Daredevil (2003)", 2003, "Film", 0, "Introduces Jennifer Garner's Elektra."], [0, "Elektra", 2005, "Film", 0, "Elektra returns in Deadpool & Wolverine."]]}, {"name": "Netflix street-level shows", "items": [[0, "Daredevil (Netflix), Seasons 1 to 3", 2015, "Series", 0, "Born Again continues this story."], [0, "Jessica Jones", 2015, "Series", 0, "Netflix hero who joins The Defenders."], [0, "Luke Cage", 2016, "Series", 0, "Netflix hero who joins The Defenders."], [0, "Iron Fist", 2017, "Series", 0, "Netflix hero who joins The Defenders."], [0, "The Defenders", 2017, "Series", 0, "The four Netflix heroes team up."], [0, "The Punisher (Netflix), Seasons 1 and 2", 2017, "Series", 0, "Jon Bernthal's Frank Castle."]]}]};
+var OTHER=[{"id": "o1", "c": "var(--multi)", "kick": "Universe one", "title": "Spider-Man", "desc": "Animated and early live-action Spider-Men, plus Sony solo films.", "groups": [{"name": "Spider-Verse", "items": [[0, "Spider-Man: Into the Spider-Verse", 2018, "Film", 0, "Miles Morales' own story."], [0, "Spider-Man: Across the Spider-Verse", 2023, "Film", 0, "Part two of Miles' story."], [0, "Spider-Man: Beyond the Spider-Verse", 2027, "Film", 0, "Due in theaters June 2027."]]}, {"name": "1970s and 80s", "items": [[0, "Spider-Man (1977 TV film)", 1977, "Film", 0, "Pilot with Nicholas Hammond."], [0, "Spider-Man Strikes Back", 1978, "Film", 0, "TV episodes released as a film."], [0, "Spider-Man: The Dragon's Challenge", 1981, "Film", 0, "Last of the Hammond films."], [0, "Spider-Man (Japan, 1978)", 1978, "Film", 0, "Toei's short film with a giant robot series behind it."]]}, {"name": "Sony solo films", "items": [[0, "Madame Web", 2024, "Film", 0, "Standalone. Skippable."], [0, "Kraven the Hunter", 2024, "Film", 0, "Standalone villain film."]]}]}, {"id": "o2", "c": "var(--mut)", "kick": "Universe two", "title": "Fantastic Four", "desc": "The versions that don't tie into the MCU.", "groups": [{"name": "", "items": [[0, "The Fantastic Four (1994)", 1994, "Film", 0, "Never officially released."], [0, "Fantastic Four (2015)", 2015, "Film", 0, "Darker reboot with a new cast."]]}]}, {"id": "o3", "c": "var(--cosmic)", "kick": "Universe three", "title": "Captain America and Hulk", "desc": "Earlier takes on both heroes.", "groups": [{"name": "Captain America", "items": [[0, "Captain America (1944 serial)", 1944, "Film", 0, "A 15-chapter serial."], [0, "Captain America (1979 TV film)", 1979, "Film", 0, "Reb Brown's version."], [0, "Captain America II: Death Too Soon", 1979, "Film", 0, "Sequel to the TV film."], [0, "Captain America (1990)", 1990, "Film", 0, "Low-budget origin film."]]}, {"name": "Hulk", "items": [[0, "The Incredible Hulk (1977 TV film)", 1977, "Film", 0, "Bill Bixby and Lou Ferrigno."], [0, "The Incredible Hulk Returns", 1988, "Film", 0, "TV reunion film featuring Thor."], [0, "The Trial of the Incredible Hulk", 1989, "Film", 0, "TV film featuring Daredevil."], [0, "The Death of the Incredible Hulk", 1990, "Film", 0, "Last of the TV films."], [0, "Hulk (2003)", 2003, "Film", 0, "Ang Lee's film with Eric Bana."]]}]}, {"id": "o4", "c": "var(--team)", "kick": "Universe four", "title": "Other heroes", "desc": "Standalone takes on other Marvel characters.", "groups": [{"name": "Punisher", "items": [[0, "The Punisher (1989)", 1989, "Film", 0, "Dolph Lundgren's version."], [0, "The Punisher (2004)", 2004, "Film", 0, "Thomas Jane's version."], [0, "Punisher: War Zone", 2008, "Film", 0, "Ray Stevenson's version."]]}, {"name": "Ghost Rider", "items": [[0, "Ghost Rider", 2007, "Film", 0, "Nicolas Cage as Johnny Blaze."], [0, "Ghost Rider: Spirit of Vengeance", 2012, "Film", 0, "Cage's second outing."]]}, {"name": "One-offs", "items": [[0, "Howard the Duck", 1986, "Film", 0, "Unrelated to the duck's MCU cameos."], [0, "Dr. Strange (1978 TV film)", 1978, "Film", 0, "Early TV take."], [0, "Generation X", 1996, "Film", 0, "TV film spin-off of the X-Men comics."], [0, "Nick Fury: Agent of S.H.I.E.L.D.", 1998, "Film", 0, "TV film with David Hasselhoff."], [0, "Man-Thing", 2005, "Film", 0, "Horror film."]]}]}];
+var NEW={"multi": [[0, "VisionQuest", 2026, "Series", 0, "Follows WandaVision and Agatha All Along."], [0, "Marvel Zombies", 2025, "Series", 0, "Animated spin-off of What If...?"]], "team": [[0, "The Punisher: One Last Kill", 2026, "Film", 0, "Special that follows Born Again season 2."]]};
+COLS.forEach(function(c){if(NEW[c.id])c.groups.push({name:"Also added",items:NEW[c.id]})});
 var KEY="mcu-road-to-doomsday";
 var done={};
 try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){done={}}
@@ -272,12 +293,16 @@ function fork(rev){
   return '<svg class="link" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">'+p+'</svg>';
 }
 var html=LANES.map(function(s){return block(s,"lane")}).join("");
-html+=fork(false)+'<div class="branches">'+COLS.map(function(s){return block(s,"col")}).join("")+'</div>'+fork(true)+block(FINAL,"lane");
+html+=fork(false)+'<div class="branches">'+COLS.map(function(s){return block(s,"col")}).join("")+'</div>'+fork(true)+block(CROSS,"lane")+block(FINAL,"lane");
 html+='<section class="crown" id="s-crown"><div class="line"></div><div class="crownbox"><small>The finish line</small><h2>Avengers: Secret Wars</h2><p>In theaters December 17, 2027. The finale of the Multiverse Saga.</p></div></section>';
+var head={id:"ohead",c:"var(--bark)",kick:"Second tree",title:"Separate universes",desc:"Not connected to the MCU story. Watch these in any order.",groups:[]};
+html+='<div id="other">'+block(head,"lane")+fork(false)+'<div class="branches">'+OTHER.map(function(x){return block(x,"col")}).join("")+'</div></div>';
 document.getElementById("tree").innerHTML=html;
+var MODE="mcu";
 
-var CHAR=["Avengers", "Iron Man", "Captain America", "Thor", "Hulk", "Spider-Man", "Guardians", "Black Panther", "Doctor Strange", "Ant-Man", "X-Men", "Deadpool", "Fantastic Four", "New Avengers"],STORY=["Doom setup", "Multiverse", "Infinity Stones", "Cosmic", "Magic", "Street-level", "Animated"];
-var TAGS={"Iron Man": ["Iron Man"], "The Incredible Hulk": ["Hulk"], "Iron Man 2": ["Iron Man"], "Thor": ["Thor"], "Captain America: The First Avenger": ["Captain America", "Infinity Stones"], "The Avengers": ["Avengers", "Iron Man", "Captain America", "Thor", "Hulk", "Infinity Stones"], "Iron Man 3": ["Iron Man"], "Thor: The Dark World": ["Thor", "Infinity Stones"], "Captain America: The Winter Soldier": ["Captain America"], "Guardians of the Galaxy": ["Guardians", "Cosmic", "Infinity Stones"], "Avengers: Age of Ultron": ["Avengers", "Infinity Stones"], "Ant-Man": ["Ant-Man"], "Captain America: Civil War": ["Captain America", "Iron Man", "Avengers", "Spider-Man", "Black Panther"], "Doctor Strange": ["Doctor Strange", "Magic", "Infinity Stones"], "Guardians of the Galaxy Vol. 2": ["Guardians", "Cosmic"], "Spider-Man: Homecoming": ["Spider-Man", "Iron Man"], "Thor: Ragnarok": ["Thor", "Hulk", "Cosmic"], "Black Panther": ["Black Panther"], "Avengers: Infinity War": ["Avengers", "Guardians", "Infinity Stones", "Cosmic"], "Ant-Man and the Wasp": ["Ant-Man"], "Captain Marvel": ["Cosmic"], "Avengers: Endgame": ["Avengers", "Infinity Stones", "Multiverse", "Doom setup"], "Spider-Man: Far From Home": ["Spider-Man"], "WandaVision": ["Magic", "Multiverse"], "Loki, Season 1": ["Multiverse"], "What If...? Season 1": ["Multiverse", "Animated"], "Spider-Man: No Way Home": ["Spider-Man", "Doctor Strange", "Multiverse"], "Doctor Strange in the Multiverse of Madness": ["Doctor Strange", "Multiverse", "Magic", "Doom setup"], "Loki, Season 2": ["Multiverse", "Doom setup"], "Agatha All Along": ["Magic"], "What If...? Seasons 2 and 3": ["Multiverse", "Animated"], "Spider-Man: Brand New Day": ["Spider-Man", "Street-level"], "X-Men": ["X-Men", "Doom setup"], "X2: X-Men United": ["X-Men", "Doom setup"], "X-Men: The Last Stand": ["X-Men"], "X-Men Origins: Wolverine": ["X-Men", "Deadpool"], "X-Men: First Class": ["X-Men"], "The Wolverine": ["X-Men"], "X-Men: Days of Future Past": ["X-Men", "Multiverse"], "Deadpool": ["Deadpool", "X-Men"], "X-Men: Apocalypse": ["X-Men"], "Logan": ["X-Men"], "Deadpool 2": ["Deadpool", "X-Men"], "Dark Phoenix": ["X-Men"], "The New Mutants": ["X-Men"], "X-Men: The Animated Series": ["X-Men", "Animated"], "X-Men '97": ["X-Men", "Animated"], "Deadpool & Wolverine": ["Deadpool", "X-Men", "Multiverse"], "Shang-Chi and the Legend of the Ten Rings": ["Magic"], "Eternals": ["Cosmic"], "Thor: Love and Thunder": ["Thor", "Guardians", "Cosmic"], "Guardians of the Galaxy Holiday Special": ["Guardians"], "Ant-Man and the Wasp: Quantumania": ["Ant-Man", "Multiverse"], "Guardians of the Galaxy Vol. 3": ["Guardians", "Cosmic"], "The Marvels": ["Cosmic", "X-Men"], "The Fantastic Four: First Steps": ["Fantastic Four", "Doom setup"], "The Falcon and the Winter Soldier": ["Captain America"], "Black Widow": ["New Avengers"], "Hawkeye": ["Street-level"], "Moon Knight": ["Magic"], "Ms. Marvel": ["X-Men"], "She-Hulk: Attorney at Law": ["Hulk", "Street-level"], "Werewolf by Night": ["Magic"], "Black Panther: Wakanda Forever": ["Black Panther"], "Secret Invasion": ["Cosmic"], "Echo": ["Street-level"], "Captain America: Brave New World": ["Captain America", "Hulk"], "Daredevil: Born Again, Season 1": ["Street-level"], "Thunderbolts*": ["New Avengers", "Doom setup"], "Ironheart": ["Black Panther", "Magic"], "Eyes of Wakanda": ["Black Panther", "Animated"], "Wonder Man": [], "Daredevil: Born Again, Season 2": ["Street-level"], "Daredevil: Born Again, Season 3": ["Street-level"], "Avengers: Doomsday": ["Avengers", "New Avengers", "Fantastic Four", "X-Men", "Multiverse", "Doom setup"], "Your Friendly Neighborhood Spider-Man, Season 1": ["Spider-Man", "Animated"], "Your Friendly Neighborhood Spider-Man, Season 2": ["Spider-Man", "Animated"], "Marvel Zombies: The Winter Soldier": ["Animated", "Multiverse"]};
+var CHAR=["Blade","Daredevil","Punisher","Venom","Ghost Rider","Avengers", "Iron Man", "Captain America", "Thor", "Hulk", "Spider-Man", "Guardians", "Black Panther", "Doctor Strange", "Ant-Man", "X-Men", "Deadpool", "Fantastic Four", "New Avengers"],STORY=["Doom setup", "Multiverse", "Infinity Stones", "Cosmic", "Magic", "Street-level", "Animated"];
+var TAGS0={"Iron Man": ["Iron Man"], "The Incredible Hulk": ["Hulk"], "Iron Man 2": ["Iron Man"], "Thor": ["Thor"], "Captain America: The First Avenger": ["Captain America", "Infinity Stones"], "The Avengers": ["Avengers", "Iron Man", "Captain America", "Thor", "Hulk", "Infinity Stones"], "Iron Man 3": ["Iron Man"], "Thor: The Dark World": ["Thor", "Infinity Stones"], "Captain America: The Winter Soldier": ["Captain America"], "Guardians of the Galaxy": ["Guardians", "Cosmic", "Infinity Stones"], "Avengers: Age of Ultron": ["Avengers", "Infinity Stones"], "Ant-Man": ["Ant-Man"], "Captain America: Civil War": ["Captain America", "Iron Man", "Avengers", "Spider-Man", "Black Panther"], "Doctor Strange": ["Doctor Strange", "Magic", "Infinity Stones"], "Guardians of the Galaxy Vol. 2": ["Guardians", "Cosmic"], "Spider-Man: Homecoming": ["Spider-Man", "Iron Man"], "Thor: Ragnarok": ["Thor", "Hulk", "Cosmic"], "Black Panther": ["Black Panther"], "Avengers: Infinity War": ["Avengers", "Guardians", "Infinity Stones", "Cosmic"], "Ant-Man and the Wasp": ["Ant-Man"], "Captain Marvel": ["Cosmic"], "Avengers: Endgame": ["Avengers", "Infinity Stones", "Multiverse", "Doom setup"], "Spider-Man: Far From Home": ["Spider-Man"], "WandaVision": ["Magic", "Multiverse"], "Loki, Season 1": ["Multiverse"], "What If...? Season 1": ["Multiverse", "Animated"], "Spider-Man: No Way Home": ["Spider-Man", "Doctor Strange", "Multiverse"], "Doctor Strange in the Multiverse of Madness": ["Doctor Strange", "Multiverse", "Magic", "Doom setup"], "Loki, Season 2": ["Multiverse", "Doom setup"], "Agatha All Along": ["Magic"], "What If...? Seasons 2 and 3": ["Multiverse", "Animated"], "Spider-Man: Brand New Day": ["Spider-Man", "Street-level"], "X-Men": ["X-Men", "Doom setup"], "X2: X-Men United": ["X-Men", "Doom setup"], "X-Men: The Last Stand": ["X-Men"], "X-Men Origins: Wolverine": ["X-Men", "Deadpool"], "X-Men: First Class": ["X-Men"], "The Wolverine": ["X-Men"], "X-Men: Days of Future Past": ["X-Men", "Multiverse"], "Deadpool": ["Deadpool", "X-Men"], "X-Men: Apocalypse": ["X-Men"], "Logan": ["X-Men"], "Deadpool 2": ["Deadpool", "X-Men"], "Dark Phoenix": ["X-Men"], "The New Mutants": ["X-Men"], "X-Men: The Animated Series": ["X-Men", "Animated"], "X-Men '97": ["X-Men", "Animated"], "Deadpool & Wolverine": ["Deadpool", "X-Men", "Multiverse"], "Shang-Chi and the Legend of the Ten Rings": ["Magic"], "Eternals": ["Cosmic"], "Thor: Love and Thunder": ["Thor", "Guardians", "Cosmic"], "Guardians of the Galaxy Holiday Special": ["Guardians"], "Ant-Man and the Wasp: Quantumania": ["Ant-Man", "Multiverse"], "Guardians of the Galaxy Vol. 3": ["Guardians", "Cosmic"], "The Marvels": ["Cosmic", "X-Men"], "The Fantastic Four: First Steps": ["Fantastic Four", "Doom setup"], "The Falcon and the Winter Soldier": ["Captain America"], "Black Widow": ["New Avengers"], "Hawkeye": ["Street-level"], "Moon Knight": ["Magic"], "Ms. Marvel": ["X-Men"], "She-Hulk: Attorney at Law": ["Hulk", "Street-level"], "Werewolf by Night": ["Magic"], "Black Panther: Wakanda Forever": ["Black Panther"], "Secret Invasion": ["Cosmic"], "Echo": ["Street-level"], "Captain America: Brave New World": ["Captain America", "Hulk"], "Daredevil: Born Again, Season 1": ["Street-level"], "Thunderbolts*": ["New Avengers", "Doom setup"], "Ironheart": ["Black Panther", "Magic"], "Eyes of Wakanda": ["Black Panther", "Animated"], "Wonder Man": [], "Daredevil: Born Again, Season 2": ["Street-level"], "Daredevil: Born Again, Season 3": ["Street-level"], "Avengers: Doomsday": ["Avengers", "New Avengers", "Fantastic Four", "X-Men", "Multiverse", "Doom setup"], "Your Friendly Neighborhood Spider-Man, Season 1": ["Spider-Man", "Animated"], "Your Friendly Neighborhood Spider-Man, Season 2": ["Spider-Man", "Animated"], "Marvel Zombies: The Winter Soldier": ["Animated", "Multiverse"]};
+Object.assign(TAGS0,{"Spider-Man (2002)": ["Spider-Man", "Multiverse"], "Spider-Man 2": ["Spider-Man", "Multiverse"], "Spider-Man 3": ["Spider-Man", "Multiverse"], "The Amazing Spider-Man": ["Spider-Man", "Multiverse"], "The Amazing Spider-Man 2": ["Spider-Man", "Multiverse"], "Venom": ["Venom"], "Venom: Let There Be Carnage": ["Venom", "Spider-Man", "Multiverse"], "Morbius": ["Venom", "Multiverse"], "Venom: The Last Dance": ["Venom"], "Fantastic Four (2005)": ["Fantastic Four", "Multiverse"], "Fantastic Four: Rise of the Silver Surfer": ["Fantastic Four"], "Blade": ["Blade", "Multiverse"], "Blade II": ["Blade"], "Blade: Trinity": ["Blade"], "Daredevil (2003)": ["Daredevil"], "Elektra": ["Daredevil", "Multiverse"], "Daredevil (Netflix), Seasons 1 to 3": ["Daredevil", "Street-level"], "Jessica Jones": ["Street-level"], "Luke Cage": ["Street-level"], "Iron Fist": ["Street-level"], "The Defenders": ["Daredevil", "Street-level"], "The Punisher (Netflix), Seasons 1 and 2": ["Punisher", "Street-level"], "Spider-Man: Into the Spider-Verse": ["Spider-Man", "Animated"], "Spider-Man: Across the Spider-Verse": ["Spider-Man", "Animated"], "Spider-Man: Beyond the Spider-Verse": ["Spider-Man", "Animated"], "Spider-Man (1977 TV film)": ["Spider-Man"], "Spider-Man Strikes Back": ["Spider-Man"], "Spider-Man: The Dragon's Challenge": ["Spider-Man"], "Spider-Man (Japan, 1978)": ["Spider-Man"], "Madame Web": ["Spider-Man"], "Kraven the Hunter": ["Spider-Man"], "The Fantastic Four (1994)": ["Fantastic Four"], "Fantastic Four (2015)": ["Fantastic Four"], "Captain America (1944 serial)": ["Captain America"], "Captain America (1979 TV film)": ["Captain America"], "Captain America II: Death Too Soon": ["Captain America"], "Captain America (1990)": ["Captain America"], "The Incredible Hulk (1977 TV film)": ["Hulk"], "The Incredible Hulk Returns": ["Hulk", "Thor"], "The Trial of the Incredible Hulk": ["Hulk", "Daredevil"], "The Death of the Incredible Hulk": ["Hulk"], "Hulk (2003)": ["Hulk"], "The Punisher (1989)": ["Punisher"], "The Punisher (2004)": ["Punisher"], "Punisher: War Zone": ["Punisher"], "Ghost Rider": ["Ghost Rider"], "Ghost Rider: Spirit of Vengeance": ["Ghost Rider"], "Howard the Duck": ["Cosmic"], "Dr. Strange (1978 TV film)": ["Doctor Strange", "Magic"], "Generation X": ["X-Men"], "Nick Fury: Agent of S.H.I.E.L.D.": [], "Man-Thing": [], "VisionQuest": ["Multiverse"], "Marvel Zombies": ["Multiverse", "Animated"], "The Punisher: One Last Kill": ["Punisher", "Street-level"]});var TAGS=TAGS0;
 var tiles=[].slice.call(document.querySelectorAll(".tile"));
 var grps=[].slice.call(document.querySelectorAll(".grp"));
 var secs=[].slice.call(document.querySelectorAll(".lane,.col"));
@@ -297,22 +322,25 @@ tiles.forEach(function(r){
 });
 function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
 function btn(attr,val,label){return '<button type="button" class="chip" '+attr+'="'+val+'">'+label+'</button>'}
-function count(t){return tiles.filter(function(r){return r._tags.indexOf(t)>-1}).length}
+function inMode(r){return MODE==="all"||!r.closest("#other")}
+function count(t){return tiles.filter(inMode).filter(function(r){return r._tags.indexOf(t)>-1}).length}
 function group(name,list){return '<div class="fg"><span>'+name+'</span>'+list.map(function(t){return btn("data-tag",t,t+" ("+count(t)+")")}).join("")+'</div>'}
-panel.innerHTML='<div class="fg"><span>Show</span>'+btn("data-status","all","All")+btn("data-status","todo","Not watched")+btn("data-status","seen","Watched")+btn("data-core","1","Essential only")+'</div>'+
+function drawPanel(){panel.innerHTML='<div class="fg"><span>Show</span>'+btn("data-status","all","All")+btn("data-status","todo","Not watched")+btn("data-status","seen","Watched")+btn("data-core","1","Essential only")+'</div>'+
   '<div class="fg"><span>Type</span>'+btn("data-type","all","Films and series")+btn("data-type","film","Films")+btn("data-type","series","Series")+'</div>'+
   group("Characters and teams",CHAR)+group("Storyline",STORY)+
   '<div class="fg">'+btn("data-clear","1","Clear all filters")+'</div>';
+}
+drawPanel();
 function refresh(){
   var n=0,shown=0;
   var words=norm(q.value).split(" ").filter(Boolean);
   var picked=Object.keys(F.tags);
   tiles.forEach(function(r){
     var d=!!done[r.dataset.key];
-    if(d)n++;
+    if(d&&inMode(r))n++;
     r.classList.toggle("done",d);
     r.querySelector("input").checked=d;
-    var ok=(F.status==="all"||(F.status==="seen")===d)&&
+    var ok=inMode(r)&&(F.status==="all"||(F.status==="seen")===d)&&
       (F.type==="all"||F.type===r._type)&&
       (!F.core||r.dataset.core==="1")&&
       (!picked.length||picked.some(function(t){return r._tags.indexOf(t)>-1}))&&
@@ -326,9 +354,11 @@ function refresh(){
   var filtering=active>0||words.length>0;
   links_.forEach(function(l){l.style.display=filtering?"none":""});
   document.getElementById("empty").hidden=shown>0;
+  document.getElementById("other").hidden=MODE!=="all"||!document.querySelector("#other .tile:not([hidden])");
+  var total=tiles.filter(inMode).length;
   toggle.textContent=active?"Filters ("+active+")":"Filters";
-  document.getElementById("count").textContent=n+" of "+tiles.length+" watched"+(filtering?" · "+shown+" shown":"");
-  document.getElementById("fill").style.width=(tiles.length?n/tiles.length*100:0)+"%";
+  document.getElementById("count").textContent=n+" of "+total+" watched"+(filtering?" · "+shown+" shown":"");
+  document.getElementById("fill").style.width=(total?n/total*100:0)+"%";
   [].slice.call(document.querySelectorAll("[data-tag],[data-status],[data-type],button[data-core]")).forEach(function(b){
     var on=b.dataset.tag?!!F.tags[b.dataset.tag]:b.dataset.status?F.status===b.dataset.status:b.dataset.type?F.type===b.dataset.type:F.core;
     b.setAttribute("aria-pressed",on?"true":"false");
@@ -355,9 +385,9 @@ document.addEventListener("click",function(e){
 q.addEventListener("input",refresh);
 refresh();
 (function(){
-  var ALL=[];
-  LANES.concat(COLS,[FINAL]).forEach(function(s){s.groups.forEach(function(g){g.items.forEach(function(i){
-    ALL.push({n:i[0],t:i[1],y:i[2],type:i[3],ess:i[4],note:i[5],sec:s.title,tags:TAGS[i[1]]||[]});
+  var ALL=[],EVERY=[];
+  LANES.concat(COLS,[CROSS,FINAL],OTHER).forEach(function(s){s.groups.forEach(function(g){g.items.forEach(function(i){
+    EVERY.push({other:OTHER.indexOf(s)>-1,n:i[0],t:i[1],y:i[2],type:i[3],ess:i[4],note:i[5],sec:s.title,tags:TAGS[i[1]]||[]});
   })})});
   function make(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
   var open=make("button","ask","Ask");open.type="button";
@@ -408,11 +438,12 @@ refresh();
   }
   function context(){
     return "You are the watch guide inside a web app called Road to Secret Wars, an MCU and X-Men watch-order tree. Answer the user's questions about the app and its titles. Be brief and plain, with no Markdown. Avoid spoilers unless asked. If something is not in the data, you may use general knowledge but say so, and say when you are unsure.\n"+
+    "The app opens on a page asking which list to view: MCU and connected, or the entire watch list. The current choice is "+(MODE==="all"?"the entire watch list":"MCU and connected")+". Change view switches it.\n"+
     "App features: tree sections Roots (Phase 1-2), Phase 3, branches Multiverse, Mutants, Cosmic and mystic, New Avengers, then Final stretch and Secret Wars (in theaters December 17, 2027). Watched checkboxes, progress bar, search, filters (watched status, essential, film or series, tags). Ticks are saved only on this device.\n"+
     "Titles as JSON (n is release-order number, 0 means unnumbered):\n"+JSON.stringify(ALL.map(function(i){return [i.n,i.t,i.y,i.type,i.ess?"essential":"optional",i.sec,i.tags.join("/"),i.note,seen(i)?"watched":"unwatched"]}));
   }
   function ask(q){
-    if(busy)return;say(q,true);
+    if(busy)return;say(q,true);ALL=EVERY.filter(function(i){return MODE==="all"||!i.other});
     if(!sample){say(local(q));return}
     busy=true;var m=say("Thinking...");
     var turns=history.slice(-8).concat([{role:"user",content:q}]);
@@ -424,6 +455,15 @@ refresh();
       else m.textContent=err&&err.code==="rate_limited"?"You've hit a usage limit. Try again in a bit.":"That didn't go through. Please try again.";
     }).then(function(){busy=false});
   }
+})();
+(function(){
+  var entry=document.getElementById("entry"),change=document.getElementById("change"),wrap=document.querySelector(".wrap"),ask=document.querySelector(".ask");
+  function show(on){entry.hidden=!on;wrap.inert=on;ask.hidden=on;document.querySelector(".chat").hidden=true;document.body.style.overflow=on?"hidden":""}
+  [].slice.call(entry.querySelectorAll(".pick")).forEach(function(b){b.addEventListener("click",function(){
+    MODE=b.dataset.mode;F={status:"all",type:"all",core:false,tags:{}};q.value="";drawPanel();refresh();show(false);window.scrollTo(0,0);
+  })});
+  change.addEventListener("click",function(){show(true);entry.querySelector(".pick").focus()});
+  show(true);
 })();
 </script>
 
